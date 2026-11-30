@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { WifiNetwork } from '../ble/types';
 import { useAnimatedNetworks } from '../hooks/useAnimatedNetworks';
 import { bssidColor } from '../utils/color';
+import { channelToMHz } from '../utils/frequency';
 
 const X_MIN = 0;
 const X_MAX = 15;
@@ -11,7 +12,9 @@ const CHANNELS = Array.from({ length: 14 }, (_, i) => i + 1);
 const Y_TICKS = Array.from({ length: 9 }, (_, i) => Y_MIN + i * 10);
 const HALF_WIDTH = 2; // ±2 channels = 20 MHz
 
-const M = { top: 24, right: 16, bottom: 48, left: 60 };
+const M = { top: 24, right: 16, bottom: 64, left: 60 };
+/** Non-overlapping 2.4 GHz channels: always labelled with MHz, even on narrow screens. */
+const KEY_CHANNELS = new Set([1, 6, 11, 14]);
 
 interface Props {
   networks: WifiNetwork[];
@@ -55,6 +58,7 @@ export function ChannelChart({ networks, highlight, onHover }: Props) {
   };
 
   const compact = width < 520;
+  const showAllMHz = plotW / (X_MAX - X_MIN) >= 34; // room for "2412" under every channel
 
   return (
     <div ref={wrapRef} className="chart-wrap">
@@ -91,13 +95,18 @@ export function ChannelChart({ networks, highlight, onHover }: Props) {
               {c}
             </text>
           ))}
+          {CHANNELS.filter((c) => showAllMHz || KEY_CHANNELS.has(c)).map((c) => (
+            <text key={`f${c}`} className="mhz" x={sx(c)} y={M.top + plotH + 33} textAnchor="middle">
+              {channelToMHz(c)}
+            </text>
+          ))}
           {Y_TICKS.map((v) => (
             <text key={v} x={M.left - 8} y={sy(v)} textAnchor="end" dominantBaseline="middle">
               {v}
             </text>
           ))}
           <text className="axis-label" x={M.left + plotW / 2} y={height - 8} textAnchor="middle">
-            Wi-Fi Channels
+            Wi-Fi Channels (MHz)
           </text>
           <text
             className="axis-label"

@@ -90,6 +90,7 @@ button.primary { background: #0d6e9a; border-color: #0d6e9a; }
 .chart .grid .grid-v { stroke-opacity: 0.35; }
 .chart .axis line { stroke: #4a5764; }
 .chart .axis text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart .axis .mhz { font-size: 10px; fill: #5f6c7a; }
 .chart .axis-label { fill: var(--text) !important; font-size: 13px !important; }
 .chart .net { cursor: pointer; transition: opacity 0.2s; }
 .chart .net path { transition: fill 0.2s, stroke-width 0.2s; }
